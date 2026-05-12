@@ -1,0 +1,360 @@
+{
+  "info": {
+    "_postman_id": "spring-oauth2-demo",
+    "name": "Spring OAuth2 Demo",
+    "description": "Complete OAuth2 Authorization Server API Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/oauth/health",
+          "host": ["{{base_url}}"],
+          "path": ["oauth", "health"]
+        },
+        "description": "Check if the OAuth2 server is running"
+      },
+      "response": []
+    },
+    {
+      "name": "2. Get Authorization Code",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/oauth/authorize?client_id={{client_id}}&redirect_uri={{redirect_uri}}&response_type=code&scope=openid%20profile%20email&state=xyz",
+          "host": ["{{base_url}}"],
+          "path": ["oauth", "authorize"],
+          "query": [
+            {
+              "key": "client_id",
+              "value": "{{client_id}}"
+            },
+            {
+              "key": "redirect_uri",
+              "value": "{{redirect_uri}}"
+            },
+            {
+              "key": "response_type",
+              "value": "code"
+            },
+            {
+              "key": "scope",
+              "value": "openid profile email"
+            },
+            {
+              "key": "state",
+              "value": "xyz"
+            }
+          ]
+        },
+        "description": "Initiate OAuth2 flow. Returns 302 redirect — copy the authorization code from the Location response header (e.g. ?code=AUTH-...) and paste it into the {{authorization_code}} variable"
+      },
+      "response": []
+    },
+    {
+      "name": "3. Exchange Code for Token",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Basic {{base64_credentials}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "code",
+              "value": "{{authorization_code}}",
+              "type": "text"
+            },
+            {
+              "key": "redirect_uri",
+              "value": "{{redirect_uri}}",
+              "type": "text"
+            },
+            {
+              "key": "grant_type",
+              "value": "authorization_code",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/oauth/token",
+          "host": ["{{base_url}}"],
+          "path": ["oauth", "token"]
+        },
+        "description": "Exchange authorization code for access and refresh tokens"
+      },
+      "response": []
+    },
+    {
+      "name": "3b. Exchange Code for Token (Query Params)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/oauth/token?client_id={{client_id}}&client_secret={{client_secret}}&code={{authorization_code}}&redirect_uri={{redirect_uri}}&grant_type=authorization_code",
+          "host": ["{{base_url}}"],
+          "path": ["oauth", "token"],
+          "query": [
+            {
+              "key": "client_id",
+              "value": "{{client_id}}"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{client_secret}}"
+            },
+            {
+              "key": "code",
+              "value": "{{authorization_code}}"
+            },
+            {
+              "key": "redirect_uri",
+              "value": "{{redirect_uri}}"
+            },
+            {
+              "key": "grant_type",
+              "value": "authorization_code"
+            }
+          ]
+        },
+        "description": "Alternative: Exchange code using query parameters instead of Basic Auth"
+      },
+      "response": []
+    },
+    {
+      "name": "4. Refresh Access Token",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Basic {{base64_credentials}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "refresh_token",
+              "value": "{{refresh_token}}",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/oauth/token/refresh",
+          "host": ["{{base_url}}"],
+          "path": ["oauth", "token", "refresh"]
+        },
+        "description": "Get a new access token using the refresh token"
+      },
+      "response": []
+    },
+    {
+      "name": "5. Introspect Token",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "text"
+            },
+            {
+              "key": "client_id",
+              "value": "{{client_id}}",
+              "type": "text"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{client_secret}}",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/oauth/token/introspect",
+          "host": ["{{base_url}}"],
+          "path": ["oauth", "token", "introspect"]
+        },
+        "description": "Validate and get information about an access token"
+      },
+      "response": []
+    },
+    {
+      "name": "6. Revoke Token",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "text"
+            },
+            {
+              "key": "client_id",
+              "value": "{{client_id}}",
+              "type": "text"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{client_secret}}",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/oauth/token/revoke",
+          "host": ["{{base_url}}"],
+          "path": ["oauth", "token", "revoke"]
+        },
+        "description": "Revoke an access token"
+      },
+      "response": []
+    },
+    {
+      "name": "7. Test Invalid Credentials",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Basic {{base64_invalid_credentials}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "code",
+              "value": "{{authorization_code}}",
+              "type": "text"
+            },
+            {
+              "key": "redirect_uri",
+              "value": "{{redirect_uri}}",
+              "type": "text"
+            },
+            {
+              "key": "grant_type",
+              "value": "authorization_code",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/oauth/token",
+          "host": ["{{base_url}}"],
+          "path": ["oauth", "token"]
+        },
+        "description": "Test error handling with invalid credentials"
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8443",
+      "type": "string"
+    },
+    {
+      "key": "client_id",
+      "value": "demo-client-id",
+      "type": "string"
+    },
+    {
+      "key": "client_secret",
+      "value": "demo-client-secret",
+      "type": "string"
+    },
+    {
+      "key": "redirect_uri",
+      "value": "http://localhost:8080/login/oauth2/code/demo",
+      "type": "string"
+    },
+    {
+      "key": "base64_credentials",
+      "value": "ZGVtby1jbGllbnQtaWQ6ZGVtby1jbGllbnQtc2VjcmV0",
+      "type": "string",
+      "description": "Base64 encoded: demo-client-id:demo-client-secret"
+    },
+    {
+      "key": "base64_invalid_credentials",
+      "value": "ZGVtby1jbGllbnQtaWQ6aW52YWxpZC1zZWNyZXQ=",
+      "type": "string",
+      "description": "Base64 encoded: demo-client-id:invalid-secret"
+    },
+    {
+      "key": "authorization_code",
+      "value": "AUTH-1234567890-1234",
+      "type": "string",
+      "description": "Replace with actual code from the Location header of the /oauth/authorize 302 response"
+    },
+    {
+      "key": "access_token",
+      "value": "access_1234567890_1234567",
+      "type": "string",
+      "description": "Replace with actual token from /oauth/token response"
+    },
+    {
+      "key": "refresh_token",
+      "value": "refresh_1234567890_12345",
+      "type": "string",
+      "description": "Replace with actual refresh token from /oauth/token response"
+    }
+  ]
+}
+

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OAuth2 Demo - Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .header {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            color: #333;
+            margin: 0;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+        .logout-btn:hover {
+            background: #c82333;
+        }
+        .welcome-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        .welcome-card h2 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        .welcome-card p {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 0;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .stat-card h3 {
+            color: #333;
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+        .stat-card .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+        .stat-card p {
+            color: #666;
+            margin: 0;
+        }
+        .oauth-info {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        .oauth-info h3 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+        .info-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+        .info-item strong {
+            color: #333;
+        }
+        .info-item span {
+            color: #666;
+        }
+        .api-endpoints {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .api-endpoints h3 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        .endpoint-list {
+            display: grid;
+            gap: 0.5rem;
+        }
+        .endpoint-item {
+            background: #f8f9fa;
+            padding: 0.75rem;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+        .endpoint-item .method {
+            font-weight: bold;
+            color: #667eea;
+            margin-right: 0.5rem;
+        }
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 2rem;
+            border: 1px solid #c3e6cb;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Success Message -->
+        <div class="success-message">
+            ✅ Successfully logged in via OAuth2! Welcome to your dashboard.
+        </div>
+
+        <!-- Header -->
+        <div class="header">
+            <h1>OAuth2 Demo Dashboard</h1>
+            <div class="user-info">
+                <div class="user-avatar" th:text="${#authentication.name.substring(0,1).toUpperCase()}">U</div>
+                <span>Welcome, <strong th:text="${#authentication.name}">User</strong>!</span>
+                <a href="/logout" class="logout-btn">Logout</a>
+            </div>
+        </div>
+
+        <!-- Welcome Card -->
+        <div class="welcome-card">
+            <h2>🎉 Login Successful!</h2>
+            <p>You have successfully authenticated using OAuth2. This dashboard demonstrates the post-login experience.</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Authentication Method</h3>
+                <div class="stat-value">OAuth2</div>
+                <p>Successfully authenticated</p>
+            </div>
+            <div class="stat-card">
+                <h3>Session Status</h3>
+                <div class="stat-value">Active</div>
+                <p>Current session is valid</p>
+            </div>
+            <div class="stat-card">
+                <h3>User Role</h3>
+                <div class="stat-value" th:text="${#authentication.authorities[0].authority}">USER</div>
+                <p>Current user permissions</p>
+            </div>
+        </div>
+
+        <!-- OAuth2 Information -->
+        <div class="oauth-info">
+            <h3>🔐 OAuth2 Authentication Details</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <strong>Username:</strong> <span th:text="${#authentication.name}">user</span>
+                </div>
+                <div class="info-item">
+                    <strong>Authorities:</strong> <span th:text="${#authentication.authorities}">ROLE_USER</span>
+                </div>
+                <div class="info-item">
+                    <strong>Authentication Type:</strong> <span th:text="${#authentication.getClass().getSimpleName()}">OAuth2Authentication</span>
+                </div>
+                <div class="info-item">
+                    <strong>Principal Type:</strong> <span th:text="${#authentication.principal.getClass().getSimpleName()}">OAuth2User</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Endpoints -->
+        <div class="api-endpoints">
+            <h3>🚀 Available OAuth2 API Endpoints</h3>
+            <div class="endpoint-list">
+                <div class="endpoint-item">
+                    <span class="method">GET</span> /oauth/health - Health check endpoint
+                </div>
+                <div class="endpoint-item">
+                    <span class="method">GET</span> /oauth/authorize - Get authorization code
+                </div>
+                <div class="endpoint-item">
+                    <span class="method">POST</span> /oauth/token - Exchange code for tokens
+                </div>
+                <div class="endpoint-item">
+                    <span class="method">POST</span> /oauth/token/refresh - Refresh access token
+                </div>
+                <div class="endpoint-item">
+                    <span class="method">POST</span> /oauth/token/introspect - Validate token
+                </div>
+                <div class="endpoint-item">
+                    <span class="method">POST</span> /oauth/token/revoke - Revoke token
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
